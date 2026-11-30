@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>充值管理工作台</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --gray-100: #f5f7fa;
+    --gray-200: #e5e9f0;
+    --gray-500: #6b7280;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --border: #e5e9f0;
+    --sidebar-w: 230px;
+    --topbar-h: 56px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-900);
+    font-size: 14px;
+  }
+
+  /* ===== 顶栏 ===== */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+    background: #fff; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 20px; z-index: 100;
+  }
+  .topbar .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--gray-900); }
+  .topbar .logo .logo-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px;
+  }
+  .topbar .right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .dept-tag {
+    background: var(--primary-light); color: var(--primary);
+    border: 1px solid #bfdbfe; padding: 3px 12px; border-radius: 999px; font-size: 13px;
+  }
+  .username { color: var(--gray-700); display: flex; align-items: center; gap: 6px; }
+  .username .avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--primary);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .msg-wrap { position: relative; }
+  .msg-btn {
+    position: relative; width: 34px; height: 34px; border: none; background: none; cursor: pointer;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px;
+  }
+  .msg-btn:hover { background: var(--gray-100); }
+  .msg-btn .badge {
+    position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px;
+    background: var(--danger); color: #fff; font-size: 10px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .msg-panel {
+    display: none; position: absolute; right: 0; top: 42px; width: 320px;
+    background: #fff; border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12); overflow: hidden;
+  }
+  .msg-panel.open { display: block; }
+  .msg-panel .msg-head { padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .msg-panel .msg-item { padding: 10px 16px; border-bottom: 1px solid var(--gray-100); cursor: pointer; }
+  .msg-panel .msg-item:hover { background: var(--gray-100); }
+  .msg-panel .msg-item.unread::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--danger); border-radius: 50%; margin-right: 8px; vertical-align: 2px; }
+  .msg-panel .msg-item .t { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
+  .btn-logout {
+    border: 1px solid var(--border); background: #fff; color: var(--gray-700);
+    padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 13px;
+  }
+  .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ===== 布局主体 ===== */
+  .layout { display: flex; padding-top: var(--topbar-h); min-height: 100vh; }
+
+  /* ===== 左侧时间轴导航 ===== */
+  .sidebar {
+    width: var(--sidebar-w); background: #fff; border-right: 1px solid var(--border);
+    padding: 24px 0 40px; position: fixed; top: var(--topbar-h); bottom: 0; left: 0;
+    overflow-y: auto;
+  }
+  .sidebar .nav-title { padding: 0 24px 10px; font-size: 12px; color: var(--gray-500); letter-spacing: 2px; }
+  .nav-timeline { position: relative; padding-left: 46px; }
+  .nav-timeline::before {
+    content: ""; position: absolute; left: 27px; top: 10px; bottom: 14px;
+    width: 2px; background: var(--gray-200);
+  }
+  .nav-item { position: relative; display: flex; align-items: center; gap: 10px; padding: 11px 14px 11px 0; margin-bottom: 2px; cursor: pointer; border-radius: 0 8px 8px 0; color: var(--gray-700); }
+  .nav-item::before {
+    content: ""; position: absolute; left: -22px; top: 50%; transform: translateY(-50%);
+    width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--gray-300, #d1d5db); z-index: 1;
+  }
+  .nav-item .idx { font-size: 11px; color: var(--gray-500); width: 16px; }
+  .nav-item:hover { background: var(--gray-100); }
+  .nav-item.active { color: var(--primary); background: var(--primary-light); font-weight: 600; }
+  .nav-item.active::before { border-color: var(--primary); background: var(--primary); box-shadow: 0 0 0 4px rgba(37,99,235,.15); }
+  .nav-item.active .idx { color: var(--primary); }
+  .nav-item.reserved { color: #b0b6c0; cursor: not-allowed; }
+  .nav-item.reserved:hover { background: none; }
+  .nav-item.reserved::before { border-color: var(--gray-200); background: #fff; }
+  .nav-item.reserved .tag-plan {
+    font-size: 10px; color: var(--gray-500); border: 1px dashed var(--gray-200);
+    padding: 1px 6px; border-radius: 4px; margin-left: auto;
+  }
+  .sidebar .nav-foot { margin-top: 20px; padding: 12px 24px; font-size: 12px; color: var(--gray-500); line-height: 1.7; border-top: 1px solid var(--gray-100); }
+  .sidebar .nav-foot b { color: var(--gray-700); }
+
+  /* ===== 内容区 ===== */
+  .main { flex: 1; margin-left: var(--sidebar-w); padding: 0 24px 40px; }
+
+  /* 面包屑 + 页签 */
+  .main-head { display: flex; align-items: center; gap: 10px; padding: 14px 0; flex-wrap: wrap; }
+  .breadcrumb { color: var(--gray-500); font-size: 13px; }
+  .breadcrumb b { color: var(--gray-900); font-weight: 600; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .tab {
+    padding: 5px 14px; border: 1px solid var(--border); border-radius: 8px;
+    background: #fff; cursor: pointer; font-size: 13px; color: var(--gray-700);
+  }
+  .tab.active { border-color: var(--primary); color: var(--primary); background: var(--primary-light); font-weight: 600; }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card-title::before { content: ""; width: 4px; height: 14px; background: var(--primary); border-radius: 2px; }
+  .card-title .sub { font-weight: 400; font-size: 12px; color: var(--gray-500); margin-left: auto; }
+
+  /* ===== 首页工作台 ===== */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .stat-card .label { color: var(--gray-500); font-size: 13px; }
+  .stat-card .value { font-size: 26px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .stat-card .delta { font-size: 12px; margin-top: 6px; color: var(--gray-500); }
+  .stat-card .delta.up { color: var(--success); }
+  .stat-card .delta.warn { color: var(--warning); }
+  .stat-card.blue .value { color: var(--primary); }
+  .stat-card.green .value { color: var(--success); }
+  .stat-card.orange .value { color: var(--warning); }
+  .stat-card.gray .value { color: var(--gray-700); }
+
+  .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .quick-btn {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    background: #fff; cursor: pointer; transition: all .15s;
+  }
+  .quick-btn:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(37,99,235,.12); transform: translateY(-2px); }
+  .quick-btn .icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .quick-btn .name { font-weight: 600; }
+  .quick-btn .desc { font-size: 12px; color: var(--gray-500); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--gray-500); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--gray-100); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+  tr:hover td { background: #fafbfd; }
+  .biz-no { font-family: Consolas, monospace; color: var(--primary); cursor: pointer; }
+  .biz-no:hover { text-decoration: underline; }
+
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; }
+  .pill-blue { background: var(--primary-light); color: var(--primary); }
+  .pill-green { background: #ecfdf5; color: var(--success); }
+  .pill-orange { background: #fff7ed; color: var(--warning); }
+  .pill-gray { background: var(--gray-100); color: var(--gray-500); }
+
+  /* ===== 模块占位页 ===== */
+  .placeholder {
+    background: #fff; border: 1px dashed var(--border); border-radius: 12px;
+    padding: 70px 20px; text-align: center; color: var(--gray-500);
+  }
+  .placeholder .big { font-size: 44px; margin-bottom: 12px; }
+  .placeholder h3 { color: var(--gray-700); margin-bottom: 8px; font-size: 16px; }
+  .placeholder p { font-size: 13px; line-height: 1.8; }
+  .placeholder .reserved-box { background: #fafbfd; border-radius: 10px; padding: 14px 18px; margin-top: 16px; display: inline-block; text-align: left; }
+
+  /* ===== 代理商档案管理模块 ===== */
+  .module-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--gray-700);
+    padding: 7px 16px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+  .btn-danger-ghost:hover { border-color: var(--danger); color: var(--danger); }
+  .toolbar-tip { margin-left: auto; font-size: 12px; color: var(--gray-500); }
+
+  .template-bar {
+    background: var(--primary-light); border: 1px solid #bfdbfe; border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 14px; font-size: 13px; color: var(--gray-700); line-height: 1.9;
+  }
+  .template-bar b { color: var(--primary); }
+  .lock-fields { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .lock-field {
+    background: #fff; border: 1px solid #bfdbfe; color: var(--primary);
+    padding: 2px 10px; border-radius: 6px; font-size: 12px;
+  }
+
+  .table-wrap { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: auto; }
+  .table-wrap table { min-width: 1080px; }
+  .table-wrap thead th { position: sticky; top: 0; z-index: 5; }
+  .col-dept, .col-money { white-space: nowrap; }
+  .cell-input {
+    width: 100%; border: 1px solid var(--primary); border-radius: 6px;
+    padding: 4px 8px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  .row-actions { white-space: nowrap; }
+  .link-btn { color: var(--primary); background: none; border: none; cursor: pointer; font-size: 13px; padding: 2px 6px; }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn.danger { color: var(--danger); }
+  .link-btn:disabled { color: #b0b6c0; cursor: not-allowed; text-decoration: none; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(20px);
+    background: var(--gray-900); color: #fff; padding: 10px 22px; border-radius: 8px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: all .25s; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--danger); }
+
+  .upload-input { display: none; }
+
+  /* ===== 新建充值申请模块 ===== */
+  .quick-nav { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .quick-nav .btn-current { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: end; }
+  .form-item label { display: block; font-size: 13px; color: var(--gray-700); margin-bottom: 6px; }
+  .form-item label .req { color: var(--danger); margin-right: 2px; }
+  .form-item input, .form-item select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; font-family: inherit; outline: none; background: #fff; color: var(--gray-900);
+  }
+  .form-item input:focus, .form-item select:focus { border-color: var(--primary); }
+  .form-item input[readonly] { background: var(--gray-100); color: var(--gray-500); cursor: not-allowed; }
+  .form-item input.invalid { border-color: var(--danger); background: #fef2f2; }
+  .form-item .field-hint { font-size: 11px; color: var(--gray-500); margin-top: 4px; }
+
+  .sum-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .sum-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #fafbfd; }
+  .sum-card .sum-team {
+    display: inline-block; background: var(--primary-light); color: var(--primary);
+    border: 1px solid #bfdbfe; padding: 1px 10px; border-radius: 999px; font-size: 12px;
+  }
+  .sum-card .sum-agent { font-weight: 600; margin-top: 8px; font-size: 13px; }
+  .sum-card .sum-amount { font-size: 22px; font-weight: 700; color: var(--primary); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .sum-card .sum-cnt { font-size: 12px; color: var(--gray-500); margin-top: 4px; }
+  .sum-empty { color: var(--gray-500); font-size: 13px; padding: 6px 0; }
+
+  .progress-select {
+    border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px;
+    font-size: 12px; font-family: inherit; background: #fff; color: var(--gray-700); max-width: 130px;
+  }
+  .progress-select:focus { border-color: var(--primary); outline: none; }
+  .cell-money { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table-wrap thead th:nth-child(5), .table-wrap thead th:nth-child(6) { text-align: right; }
+
+  footer { text-align: center; color: var(--gray-500); font-size: 12px; padding: 24px 0; }
+  /* ===== 登录门 ===== */
+  #loginGate {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #1e3a8a, #312e81);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-box {
+    background: #fff; border-radius: 14px; padding: 34px 36px 30px; width: 340px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center;
+  }
+  .login-box .login-logo {
+    width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 14px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px;
+  }
+  .login-box .login-title { font-size: 19px; font-weight: 700; color: var(--gray-900); }
+  .login-box .login-sub { font-size: 12px; color: var(--gray-500); margin: 6px 0 22px; }
+  .login-box input {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; margin-bottom: 14px;
+    border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  .login-box input:focus { border-color: var(--primary); }
+  .login-box .login-err { color: var(--danger); font-size: 12px; height: 16px; margin-bottom: 8px; }
+  .login-box .login-btn {
+    width: 100%; padding: 10px 0; border: none; border-radius: 8px; cursor: pointer;
+    background: var(--primary); color: #fff; font-size: 15px; font-family: inherit;
+  }
+  .login-box .login-btn:hover { background: var(--primary-dark); }
+</style>
+</head>
+<body>
+
+<!-- ===================== 登录门 ===================== -->
+<div id="loginGate">
+  <div class="login-box">
+    <div class="login-logo">￥</div>
+    <div class="login-title">充值管理工作台</div>
+    <div class="login-sub">请输入账号密码登录</div>
+    <input id="loginUser" placeholder="账号" autocomplete="username">
+    <input id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
+    <div class="login-err" id="loginErr"></div>
+    <button class="login-btn" id="loginBtn">登 录</button>
+  </div>
+</div>
+<script>
+  (function () {
+    var H_USER = "66eaf4105ec93b03fd8f3047f830c61095243a6a027c8b5dfbb98228057aba9e";
+    var H_PASS = "21d40b871e7d8cdbc5fe949571a85e4943e0cda0c274597b701175e494b13c6e";
+    var gate = document.getElementById("loginGate");
+    var errEl = document.getElementById("loginErr");
+    function sha(s) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      });
+    }
+    function openApp() {
+      sessionStorage.setItem("cz_auth", "1");
+      gate.remove();
+    }
+    if (sessionStorage.getItem("cz_auth") === "1") { gate.remove(); return; }
+    function tryLogin() {
+      var u = document.getElementById("loginUser").value.trim();
+      var p = document.getElementById("loginPass").value;
+      if (!u || !p) { errEl.textContent = "请输入账号和密码"; return; }
+      Promise.all([sha(u), sha(p)]).then(function (h) {
+        if (h[0] === H_USER && h[1] === H_PASS) openApp();
+        else { errEl.textContent = "账号或密码错误"; document.getElementById("loginPass").value = ""; }
+      }).catch(function () { errEl.textContent = "登录校验失败，请重试"; });
+    }
+    document.getElementById("loginBtn").addEventListener("click", tryLogin);
+    document.getElementById("loginPass").addEventListener("keydown", function (e) { if (e.key === "Enter") tryLogin(); });
+    document.getElementById("loginUser").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") document.getElementById("loginPass").focus();
+    });
+  })();
+</script>
+
+<!-- ===================== 顶部导航栏 ===================== -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">￥</div>
+    <span>充值管理工作台</span>
+  </div>
+  <div class="right">
+    <span class="dept-tag">归属部门：投放团队</span>
+    <span class="username"><span class="avatar">张</span>张三</span>
+    <div class="msg-wrap">
+      <button class="msg-btn" id="msgBtn" title="系统消息">🔔<span class="badge" id="msgBadge">3</span></button>
+      <div class="msg-panel" id="msgPanel">
+        <div class="msg-head">系统消息</div>
+        <div class="msg-item unread">
+          <div>单据 CZ20261130-TF-0003 钉钉审批已通过</div>
+          <div class="t">2026-11-30 14:20</div>
+        </div>
+        <div class="msg-item unread">
+          <div>导入模板生成任务已完成，可前往下载</div>
+          <div class="t">2026-11-30 11:05</div>
+        </div>
+        <div class="msg-item unread">
+          <div>归档库新增 2 个文件待确认</div>
+          <div class="t">2026-11-29 17:42</div>
+        </div>
+        <div class="msg-item">
+          <div>单据 CZ20261128-TF-0017 已归档入台账</div>
+          <div class="t">2026-11-28 16:10</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-logout" id="btnLogout">退出</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ===================== 左侧时间轴导航 ===================== -->
+  <aside class="sidebar">
+    <div class="nav-title">业务流程导航</div>
+    <nav class="nav-timeline" id="navTimeline">
+      <div class="nav-item active" data-page="home"><span class="idx">1</span>首页工作台</div>
+      <div class="nav-item" data-page="m1"><span class="idx">2</span>代理商档案管理</div>
+      <div class="nav-item" data-page="m2"><span class="idx">3</span>新建充值申请</div>
+      <div class="nav-item" data-page="m3"><span class="idx">4</span>钉钉OA审批管理</div>
+      <div class="nav-item" data-page="m4"><span class="idx">5</span>导入模板生成</div>
+      <div class="nav-item" data-page="m5"><span class="idx">6</span>文件归档管理</div>
+      <div class="nav-item" data-page="m6"><span class="idx">7</span>充值业务台账</div>
+      <div class="nav-item reserved" data-page="reserve" title="规划中，暂未开放"><span class="idx">8</span>钱包余额预警<span class="tag-plan">规划中</span></div>
+    </nav>
+    <div class="nav-foot">
+      数据隔离：<b>投放团队</b><br>
+      单号规则：<b>CZ+日期+部门码+流水</b>
+    </div>
+  </aside>
+
+  <!-- ===================== 内容区 ===================== -->
+  <main class="main">
+    <div class="main-head">
+      <div class="breadcrumb" id="breadcrumb"><b>首页工作台</b></div>
+      <div class="tabs">
+        <div class="tab active" data-page="home">首页</div>
+      </div>
+    </div>
+
+    <!-- ========== 页面：首页工作台 ========== -->
+    <section class="page active" id="page-home">
+      <div class="stat-grid">
+        <div class="stat-card blue">
+          <div class="label">本月充值总额（投放团队）</div>
+          <div class="value">¥ 1,286,500</div>
+          <div class="delta up">▲ 12.4% 环比上月</div>
+        </div>
+        <div class="stat-card green">
+          <div class="label">本月充值笔数</div>
+          <div class="value">168</div>
+          <div class="delta up">▲ 9.1% 环比上月</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="label">审批中单据</div>
+          <div class="value">7</div>
+          <div class="delta warn">其中 2 笔超 24 小时未审批</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="label">待归档文件</div>
+          <div class="value">12</div>
+          <div class="delta">含 3 份待人工上传审批PDF</div>
+        </div>
+        <div class="stat-card gray">
+          <div class="label">在管代理商</div>
+          <div class="value">46</div>
+          <div class="delta">本月新增 3 家</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">快捷操作<span class="sub">按业务流程顺序排列</span></div>
+        <div class="quick-grid">
+          <div class="quick-btn" data-page="m1">
+            <div class="icon" style="background:#eff6ff;color:#2563eb">📇</div>
+            <div class="name">代理商档案管理</div>
+            <div class="desc">维护充值前置基础数据</div>
+          </div>
+          <div class="quick-btn" data-page="m2">
+            <div class="icon" style="background:#ecfdf5;color:#16a34a">✍️</div>
+            <div class="name">新建充值申请</div>
+            <div class="desc">生成唯一业务单号</div>
+          </div>
+          <div class="quick-btn" data-page="m3">
+            <div class="icon" style="background:#fff7ed;color:#d97706">🔁</div>
+            <div class="name">钉钉OA审批管理</div>
+            <div class="desc">发起审批 / 状态轮询</div>
+          </div>
+          <div class="quick-btn" data-page="m4">
+            <div class="icon" style="background:#f5f3ff;color:#7c3aed">📄</div>
+            <div class="name">导入模板生成</div>
+            <div class="desc">后端Excel异步生成</div>
+          </div>
+          <div class="quick-btn" data-page="m5">
+            <div class="icon" style="background:#f0fdfa;color:#0d9488">🗂️</div>
+            <div class="name">文件归档管理</div>
+            <div class="desc">落盘文件统一归档</div>
+          </div>
+          <div class="quick-btn" data-page="m6">
+            <div class="icon" style="background:#fef2f2;color:#dc2626">📊</div>
+            <div class="name">充值业务台账</div>
+            <div class="desc">全流程单据汇总查询</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">本部门最近单据<span class="sub">数据范围：投放团队</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>业务单号</th><th>代理商</th><th>充值金额</th><th>当前环节</th><th>状态</th><th>申请人</th><th>更新时间</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="biz-no">CZ20261130-TF-0003</span></td>
+              <td>星辰传媒</td><td>¥ 50,000</td><td>钉钉OA审批</td>
+              <td><span class="pill pill-green">审批通过</span></td><td>张三</td><td>11-30 14:20</td>
+            </tr>
+            <tr>
+              <td><span class="biz-no">CZ20261130-TF-0002</span></td>
+              <td>蓝鲸互动</td><td>¥ 120,000</td><td>导入模板生成</td>
+              <td><span class="pill pill-blue">生成中</span></td><td>李四</td><td>11-30 11:05</td>
+            </tr>
+            <tr>
+              <td><span class="biz-no">CZ20261129-TF-0019</span></td>
+              <td>云途广告</td><td>¥ 30,000</td><td>钉钉OA审批</td>
+              <td><span class="pill pill-orange">待人工上传PDF</span></td><td>王五</td><td>11-29 17:42</td>
+            </tr>
+            <tr>
+              <td><span class="biz-no">CZ20261128-TF-0017</span></td>
+              <td>光年科技</td><td>¥ 200,000</td><td>充值业务台账</td>
+              <td><span class="pill pill-green">已入账</span></td><td>张三</td><td>11-28 16:10</td>
+            </tr>
+            <tr>
+              <td><span class="biz-no">CZ20261127-TF-0012</span></td>
+              <td>启点网络</td><td>¥ 15,000</td><td>文件归档管理</td>
+              <td><span class="pill pill-gray">待归档确认</span></td><td>赵六</td><td>11-27 15:30</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== 模块占位页（1-6） ========== -->
+    <section class="page" id="page-m1">
+      <div class="template-bar">
+        <b>🔒 固定字段模板</b>：第一行为固定字段，不可修改；上传文件必须与此模板列名、列序完全一致，否则将被拒绝。<br>
+        归属部门：<b>投放团队</b>（数据隔离，仅本部门可见）
+        <div class="lock-fields">
+          <span class="lock-field">团队</span><span class="lock-field">公司</span><span class="lock-field">备款账户</span>
+          <span class="lock-field">钱包</span><span class="lock-field">钱包id</span><span class="lock-field">返点</span>
+          <span class="lock-field">账户id</span><span class="lock-field">回款账户</span>
+        </div>
+      </div>
+
+      <div class="module-toolbar">
+        <button class="btn" id="btnDlTemplate">⬇ 下载模板</button>
+        <button class="btn" id="btnDlData">⬇ 下载数据</button>
+        <button class="btn" id="btnUpload">⬆ 上传（按模板校验）</button>
+        <button class="btn" id="btnAddRow">＋ 新增代理商</button>
+        <button class="btn btn-primary" id="btnSaveAll">💾 保存修改</button>
+        <span class="toolbar-tip" id="archiveMeta"></span>
+        <input type="file" id="uploadInput" class="upload-input" accept=".csv,.xls">
+      </div>
+
+      <div class="table-wrap">
+        <table id="archiveTable">
+          <thead>
+            <tr>
+              <th class="col-dept">🔒 团队</th>
+              <th>🔒 公司</th>
+              <th>备款账户</th>
+              <th>钱包</th>
+              <th>钱包id</th>
+              <th>返点</th>
+              <th>账户id</th>
+              <th>回款账户</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="archiveBody"></tbody>
+        </table>
+      </div>
+      <p style="font-size:12px;color:var(--gray-500);margin-top:10px">
+        提示：钱包id、账户id 按文本保存；返点以百分比显示，编辑时输入百分数（如 10 表示 10%）或"无"；保存后写入本部门档案库（原型使用浏览器本地存储模拟后端落库）。
+      </p>
+    </section>
+
+    <section class="page" id="page-m2">
+      <!-- 顶部快捷按钮 -->
+      <div class="quick-nav">
+        <button class="btn" data-nav="home">🏠 首页工作台</button>
+        <button class="btn" data-nav="m1">📇 代理商档案管理</button>
+        <button class="btn btn-current">✍️ 新建充值申请</button>
+      </div>
+
+      <!-- 上半区：充值申请录入 -->
+      <div class="card">
+        <div class="card-title">充值申请录入<span class="sub">归属部门：投放团队 · 数据隔离</span></div>
+        <div class="form-grid">
+          <div class="form-item">
+            <label><span class="req">*</span>团队</label>
+            <select id="fTeam"></select>
+            <div class="field-hint">切换后，下方记录表与汇总自动过滤</div>
+          </div>
+          <div class="form-item">
+            <label><span class="req">*</span>代理商</label>
+            <select id="fAgent"><option value="">请选择代理商</option></select>
+            <div class="field-hint">数据源：代理商档案（当前团队）</div>
+          </div>
+          <div class="form-item">
+            <label>充值公司（自动带出）</label>
+            <input id="fCompany" readonly placeholder="选择代理商后自动带出">
+          </div>
+          <div class="form-item">
+            <label>钱包（自动带出）</label>
+            <input id="fAccount" readonly placeholder="选择代理商后自动带出">
+          </div>
+          <div class="form-item">
+            <label><span class="req">*</span>充值金额</label>
+            <input id="fAmount" type="number" min="0.01" step="0.01" placeholder="仅允许正数">
+          </div>
+          <div class="form-item">
+            <label>到账推广费（自动计算）</label>
+            <input id="fPromo" readonly placeholder="= 充值金额 ×（1 + 档案返点）">
+            <div class="field-hint">返点取自代理商档案；"无"返点按 1 倍计算，添加后可修正</div>
+          </div>
+          <div class="form-item">
+            <button class="btn btn-primary" id="btnAddRecord">✓ 确认添加</button>
+            <button class="btn" id="btnExportDetail" style="display:none; margin-left:10px">⬇ 下载账户充值明细</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 汇总卡片：录入表单下方、充值记录表上方 -->
+      <div class="card">
+        <div class="card-title">代理商充值记录汇总<span class="sub">口径：进度 ≥ 已提OA 的记录，按 团队 + 代理商 统计</span></div>
+        <div class="sum-grid" id="sumGrid"></div>
+        <div class="sum-empty" id="sumEmpty">暂无符合条件的充值记录</div>
+      </div>
+
+      <!-- 下半区：充值记录表 -->
+      <div class="card">
+        <div class="card-title">充值记录表<span class="sub" id="recMeta"></span></div>
+        <div class="table-wrap">
+          <table id="recordTable">
+            <thead>
+              <tr>
+                <th>日期</th><th>团队</th><th>充值公司</th><th>钱包</th>
+                <th>充值金额</th><th>到账推广费</th><th>进度</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="recordBody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:12px;color:var(--gray-500);margin-top:10px">
+          说明：日期为提交当日（T日）；到账推广费 = 充值金额 ×（1 + 代理商档案返点）自动计算，可手动修正；进度可随时在行内下拉修改，不影响汇总门槛判定。「下载账户充值明细」仅导出本次会话【确认添加】的记录（按当前团队过滤），下载后需重新添加才能再次下载。
+        </p>
+      </div>
+    </section>
+
+    <section class="page" id="page-m3">
+      <div class="placeholder">
+        <div class="big">🔁</div>
+        <h3>钉钉OA审批管理</h3>
+        <p>审批列表页 / 详情页 + 审批进度<br>后端对接钉钉API发起审批并轮询状态；审批PDF需人工上传补录</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-m4">
+      <div class="placeholder">
+        <div class="big">📄</div>
+        <h3>导入模板生成</h3>
+        <p>模板任务列表页 / 生成结果页<br>后端异步处理Excel生成与网页截图，前端提交任务并轮询结果</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-m5">
+      <div class="placeholder">
+        <div class="big">🗂️</div>
+        <h3>文件归档管理</h3>
+        <p>归档库列表页 / 归档详情页<br>落盘文件按业务单号挂载归属部门，统一入归档库</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-m6">
+      <div class="placeholder">
+        <div class="big">📊</div>
+        <h3>充值业务台账</h3>
+        <p>台账查询页，默认按当前用户部门过滤<br>全流程单据汇总，仅部门管理员及以上可导出</p>
+      </div>
+    </section>
+
+    <!-- ========== 预留模块占位 ========== -->
+    <section class="page" id="page-reserve">
+      <div class="placeholder">
+        <div class="big">🟡</div>
+        <h3>钱包余额预警</h3>
+        <p>预留模块，仅UI占位，暂不开发</p>
+        <div class="reserved-box">
+          规划能力（示意）：<br>
+          · 代理商钱包余额阈值配置<br>
+          · 低于阈值自动站内 + 钉钉提醒<br>
+          · 预警记录与处理追踪
+        </div>
+      </div>
+    </section>
+
+    <footer>充值管理工作台 · 原型示意 · 数据范围：投放团队</footer>
+  </main>
+</div>
+
+<script>
+  // ---- 模块路由：菜单 / 快捷按钮 / 页签 ----
+  var pageNames = {
+    home: "首页工作台", m1: "代理商档案管理", m2: "新建充值申请",
+    m3: "钉钉OA审批管理", m4: "导入模板生成", m5: "文件归档管理",
+    m6: "充值业务台账", reserve: "钱包余额预警"
+  };
+  var current = "home";
+  var openedTabs = { home: true };
+
+  function switchPage(key) {
+    if (pageNames[key] === undefined) return;
+    current = key;
+    document.querySelectorAll(".page").forEach(function (p) { p.classList.remove("active"); });
+    var page = document.getElementById("page-" + key);
+    if (page) page.classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(function (n) {
+      n.classList.toggle("active", n.dataset.page === key);
+    });
+    document.getElementById("breadcrumb").innerHTML = "<b>" + pageNames[key] + "</b>";
+    // 页签同步
+    openedTabs[key] = true;
+    renderTabs();
+  }
+
+  function renderTabs() {
+    var wrap = document.querySelector(".tabs");
+    wrap.innerHTML = "";
+    Object.keys(openedTabs).forEach(function (key) {
+      var t = document.createElement("div");
+      t.className = "tab" + (key === current ? " active" : "");
+      t.textContent = pageNames[key].replace("管理", "").length > 6 ? pageNames[key] : pageNames[key];
+      t.style.whiteSpace = "nowrap";
+      t.onclick = function () { switchPage(key); };
+      wrap.appendChild(t);
+    });
+  }
+
+  // 菜单点击（预留模块也允许查看占位页，但不进入业务流转）
+  document.querySelectorAll(".nav-item").forEach(function (n) {
+    n.addEventListener("click", function () {
+      if (n.classList.contains("reserved")) {
+        // 预留模块：仅展示占位说明
+        switchPage(n.dataset.page);
+      } else {
+        switchPage(n.dataset.page);
+      }
+    });
+  });
+
+  // 快捷操作按钮
+  document.querySelectorAll(".quick-btn").forEach(function (b) {
+    b.addEventListener("click", function () { switchPage(b.dataset.page); });
+  });
+
+  // 消息面板
+  var msgBtn = document.getElementById("msgBtn");
+  var msgPanel = document.getElementById("msgPanel");
+  msgBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    msgPanel.classList.toggle("open");
+  });
+  document.addEventListener("click", function () { msgPanel.classList.remove("open"); });
+  msgPanel.addEventListener("click", function (e) { e.stopPropagation(); });
+
+  // 消息点击标记已读
+  msgPanel.querySelectorAll(".msg-item").forEach(function (item) {
+    item.addEventListener("click", function () {
+      item.classList.remove("unread");
+      updateBadge();
+    });
+  });
+  function updateBadge() {
+    var n = msgPanel.querySelectorAll(".msg-item.unread").length;
+    var badge = document.getElementById("msgBadge");
+    badge.style.display = n ? "flex" : "none";
+    badge.textContent = n;
+  }
+
+  // 退出：清除登录会话并回到登录页
+  document.getElementById("btnLogout").addEventListener("click", function () {
+    if (confirm("确定退出充值管理工作台？")) {
+      sessionStorage.removeItem("cz_auth");
+      location.reload();
+    }
+  });
+</script>
+
+<script>
+  /* ===== 代理商档案管理模块 ===== */
+  var ARCHIVE_HEADERS = ["团队", "公司", "备款账户", "钱包", "钱包id", "返点", "账户id", "回款账户"];
+  var ARCHIVE_KEY = "cz_m1_archives_v1";
+  var ARCHIVE_SEED = [
+    ["投放", "江西仟得文化传播有限公司", "重庆啄木鸟_本地推_线索", "重庆啄木鸟网络科技有限公司-线索", "7667261976306254080", 0.1, 16181, "浦发银行"],
+    ["投放", "湖南红马文化科技有限公司", "HM-BD-上海汇浦-1", "啄木鸟钱包", "7673458737985995018", 0.09, 16182, ""],
+    ["投放", "上海创迹无尽计算机科技有限公司", "CJ_线索_投放本地推_备款户", "投放团队共享钱包", "7670830436981834025", 0.1, 16168, "浦发银行"],
+    ["投放", "北京京雅互动信息科技有限公司", "青柠到家-sk78", "啄木鸟AD钱包", "7680384863074435378", "无", 16183, ""],
+    ["投放", "吉林昊宇信息技术有限公司", "", "啄木鸟共享钱包", "7709505784262525226", 0.09, 16506, ""]
+  ];
+
+  var archives, editingRow = -1, hasUnsaved = false;
+
+  function loadArchives() {
+    try {
+      var raw = localStorage.getItem(ARCHIVE_KEY);
+      archives = raw ? JSON.parse(raw) : ARCHIVE_SEED.map(function (r) { return r.slice(); });
+    } catch (e) {
+      archives = ARCHIVE_SEED.map(function (r) { return r.slice(); });
+    }
+  }
+  function persistArchives() {
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archives));
+    hasUnsaved = false;
+    updateArchiveMeta();
+  }
+  function updateArchiveMeta() {
+    var el = document.getElementById("archiveMeta");
+    el.textContent = "共 " + archives.length + " 条 · 归属部门：投放团队" + (hasUnsaved ? " · 有未保存修改" : "");
+    el.style.color = hasUnsaved ? "var(--warning)" : "var(--gray-500)";
+  }
+
+  function fmtCell(v, col) {
+    if (v === null || v === undefined || v === "") return col === 0 ? "投放" : "—";
+    if (col === 5 && typeof v === "number") return Number((v * 100).toFixed(2)) + "%";
+    return String(v);
+  }
+
+  function renderArchiveTable() {
+    var tbody = document.getElementById("archiveBody");
+    tbody.innerHTML = "";
+    archives.forEach(function (row, i) {
+      var tr = document.createElement("tr");
+      tr.dataset.index = i;
+      ARCHIVE_HEADERS.forEach(function (h, c) {
+        var td = document.createElement("td");
+        if (c === 0 || c === 4) td.className = "col-dept";
+        if (i === editingRow) {
+          var input = document.createElement("input");
+          input.className = "cell-input";
+          if (c === 5 && typeof row[c] === "number") input.value = String(Number((row[c] * 100).toFixed(4)));
+          else input.value = row[c] === null || row[c] === undefined ? "" : String(row[c]);
+          if (c === 0) { input.value = "投放"; input.disabled = true; } // 团队=归属部门，后端注入
+          input.dataset.col = c;
+          td.appendChild(input);
+        } else {
+          td.textContent = fmtCell(row[c], c);
+        }
+        tr.appendChild(td);
+      });
+      var tdOp = document.createElement("td");
+      tdOp.className = "row-actions";
+      if (i === editingRow) {
+        tdOp.innerHTML = '<button class="link-btn" data-act="confirmRow">确定</button>' +
+                         '<button class="link-btn danger" data-act="cancelRow">取消</button>';
+      } else {
+        tdOp.innerHTML = '<button class="link-btn" data-act="editRow">编辑</button>' +
+                         '<button class="link-btn danger" data-act="delRow">删除</button>';
+      }
+      tr.appendChild(tdOp);
+      tbody.appendChild(tr);
+    });
+    updateArchiveMeta();
+  }
+
+  document.getElementById("archiveBody").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    var tr = btn.closest("tr");
+    var i = parseInt(tr.dataset.index, 10);
+    var act = btn.dataset.act;
+    if (act === "editRow") {
+      editingRow = i; renderArchiveTable();
+    } else if (act === "cancelRow") {
+      editingRow = -1; renderArchiveTable();
+    } else if (act === "confirmRow") {
+      var updates = [], bad = false;
+      tr.querySelectorAll(".cell-input").forEach(function (input) {
+        var c = parseInt(input.dataset.col, 10);
+        var v = input.value.trim();
+        if (c === 5) {
+          if (v === "" || v === "无") { /* 保留原值写回 */ }
+          else if (!isNaN(Number(v)) && Number(v) >= 0) v = Number(Number(v).toFixed(4)) / 100;
+          else { input.classList.add("invalid"); bad = true; return; }
+        }
+        else if (c === 6 && v !== "" && !isNaN(Number(v))) v = Number(v);
+        updates.push([c, v]);
+      });
+      if (bad) { showToastErr("返点须为非负数字（百分数，如 10）或“无”"); return; }
+      updates.forEach(function (u) { archives[i][u[0]] = u[1]; });
+      hasUnsaved = true;
+      editingRow = -1; renderArchiveTable();
+      showToast("行已修改，记得点击「保存修改」写入档案库");
+    } else if (act === "delRow") {
+      if (confirm("确认删除该公司档案？")) {
+        archives.splice(i, 1); hasUnsaved = true; renderArchiveTable();
+      }
+    }
+  });
+
+  document.getElementById("btnAddRow").addEventListener("click", function () {
+    archives.push(["投放", "", "", "", "", "", "", ""]);
+    hasUnsaved = true;
+    editingRow = archives.length - 1;
+    renderArchiveTable();
+    var body = document.getElementById("archiveBody");
+    document.querySelector(".table-wrap").scrollTop = body.scrollHeight;
+  });
+
+  document.getElementById("btnSaveAll").addEventListener("click", function () {
+    persistArchives();
+    showToast("已保存 " + archives.length + " 条档案（投放团队）");
+  });
+
+  /* ---- Excel（SpreadsheetML）导出 ---- */
+  function xmlEsc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  function buildExcelXml(rows) {
+    var xml = '<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
+      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ' +
+      'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
+      '<Worksheet ss:Name="代理商档案">\n<Table>\n';
+    rows.forEach(function (row) {
+      xml += "<Row>";
+      row.forEach(function (v) {
+        var type = typeof v === "number" ? "Number" : "String";
+        xml += '<Cell><Data ss:Type="' + type + '">' + xmlEsc(v) + "</Data></Cell>";
+      });
+      xml += "</Row>\n";
+    });
+    return xml + "</Table>\n</Worksheet>\n</Workbook>";
+  }
+  function downloadFile(name, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
+  }
+  document.getElementById("btnDlTemplate").addEventListener("click", function () {
+    downloadFile("代理商导入模板.xls", buildExcelXml([ARCHIVE_HEADERS]), "application/vnd.ms-excel");
+    showToast("模板已下载：第一行为固定字段，请按列填写");
+  });
+  document.getElementById("btnDlData").addEventListener("click", function () {
+    downloadFile("投放团队代理商_" + todayStr() + ".xls", buildExcelXml([ARCHIVE_HEADERS].concat(archives)), "application/vnd.ms-excel");
+    showToast("本部门档案数据已下载（" + archives.length + " 条）");
+  });
+
+  /* ---- 上传 + 模板校验 ---- */
+  document.getElementById("btnUpload").addEventListener("click", function () {
+    document.getElementById("uploadInput").click();
+  });
+  document.getElementById("uploadInput").addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = reader.result;
+      var rows;
+      if (/^\s*<\?xml|<Workbook/i.test(text)) rows = parseXmlSheet(text);
+      else rows = parseCsv(text);
+      if (!rows) { showToastErr("文件解析失败，仅支持 CSV 或本系统下载的 Excel 文件"); return; }
+      if (hasUnsaved && !confirm("当前有未保存修改，上传将覆盖列表，是否继续？")) return;
+      var headers = (rows[0] || []).map(function (s) { return String(s).trim(); });
+      var ok = headers.length === ARCHIVE_HEADERS.length &&
+               headers.every(function (h, i) { return h === ARCHIVE_HEADERS[i]; });
+      if (!ok) {
+        showToastErr("模板校验失败：表头须为 " + ARCHIVE_HEADERS.join(" / ") + "，共 " + ARCHIVE_HEADERS.length + " 列且顺序一致");
+        return;
+      }
+      archives = rows.slice(1).filter(function (r) { return r.join("") !== ""; })
+        .map(function (r) {
+          return r.map(function (v, c) {
+            var s = String(v == null ? "" : v).trim();
+            if (c === 0) return "投放"; // 归属部门由后端注入，覆盖为当前部门
+            if (c === 5 && s !== "" && s !== "无" && !isNaN(Number(s))) return Number(s);
+            if (c === 6 && s !== "" && !isNaN(Number(s))) return Number(s);
+            return s;
+          });
+        });
+      editingRow = -1;
+      hasUnsaved = true;
+      renderArchiveTable();
+      showToast("校验通过，已载入 " + archives.length + " 条，请点击「保存修改」入档");
+    };
+    reader.readAsText(file, "utf-8");
+    e.target.value = "";
+  });
+  function parseCsv(text) {
+    return text.replace(/^\ufeff/, "").replace(/\r\n?/g, "\n").split("\n")
+      .filter(function (l) { return l !== ""; })
+      .map(function (line) {
+        var cells = [], cur = "", inQ = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line[i];
+          if (ch === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+          else if (ch === "," && !inQ) { cells.push(cur); cur = ""; }
+          else cur += ch;
+        }
+        cells.push(cur);
+        return cells;
+      });
+  }
+  function parseXmlSheet(xml) {
+    try {
+      var doc = new DOMParser().parseFromString(xml, "text/xml");
+      var rows = [];
+      doc.querySelectorAll("Worksheet Table Row").forEach(function (r) {
+        var cells = [];
+        r.querySelectorAll("Cell Data").forEach(function (d) {
+          var v = d.textContent;
+          cells.push(d.getAttribute("Type") === "Number" ? Number(v) : v);
+        });
+        rows.push(cells);
+      });
+      return rows;
+    } catch (e) { return null; }
+  }
+
+  /* ---- Toast ---- */
+  var toastTimer = null;
+  function showToast(msg, isErr) {
+    var t = document.createElement("div");
+    t.className = "toast" + (isErr ? " err" : "");
+    t.textContent = msg;
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add("show"); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      t.classList.remove("show");
+      setTimeout(function () { t.remove(); }, 300);
+    }, 2600);
+  }
+  function showToastErr(msg) { showToast(msg, true); }
+
+  loadArchives();
+  renderArchiveTable();
+</script>
+
+<script>
+  /* ===== 新建充值申请模块 ===== */
+  (function () {
+    var PROGRESS_STEPS = ["已提OA", "已提金蝶费用申请", "已提金蝶费用报销", "待回款", "完成"];
+    var PROGRESS_PILL = ["pill-blue", "pill-orange", "pill-orange", "pill-gray", "pill-green"];
+    var SUMMARY_THRESHOLD = 0; // 进度 ≥ 已提OA 即计入汇总
+    var RECORDS_KEY = "cz_m2_records_v3";
+    var ARCHIVES_KEY = "cz_m1_archives_v1";
+
+    var fTeam = document.getElementById("fTeam");
+    var fAgent = document.getElementById("fAgent");
+    var fCompany = document.getElementById("fCompany");
+    var fAccount = document.getElementById("fAccount");
+    var fAmount = document.getElementById("fAmount");
+
+    function loadArchives() {
+      try {
+        var raw = localStorage.getItem(ARCHIVES_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return (window.ARCHIVE_SEED || []).map(function (r) { return r.slice(); });
+    }
+    function fmtDate() {
+      var d = new Date();
+      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    }
+    function fmtMoney(n) { return "¥ " + Number(n).toLocaleString("zh-CN"); }
+
+    var archives = loadArchives();
+    var records;
+    localStorage.removeItem("cz_m2_records_v1");
+    localStorage.removeItem("cz_m2_records_v2");
+    try { records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "null") || seedRecords(); }
+    catch (e) { records = seedRecords(); }
+    function seedRecords() {
+      return [
+        { id: "r1", date: fmtDate(), team: "投放", company: "江西仟得文化传播有限公司", wallet: "重庆啄木鸟网络科技有限公司-线索", amount: 50000, promo: 55000, progress: 1 },
+        { id: "r2", date: fmtDate(), team: "投放", company: "湖南红马文化科技有限公司", wallet: "啄木鸟钱包", amount: 120000, promo: 130800, progress: 4 },
+        { id: "r3", date: fmtDate(), team: "投放", company: "上海创迹无尽计算机科技有限公司", wallet: "投放团队共享钱包", amount: 30000, promo: 33000, progress: 3 },
+        { id: "r4", date: fmtDate(), team: "投放", company: "北京京雅互动信息科技有限公司", wallet: "啄木鸟AD钱包", amount: 8000, promo: 8000, progress: 0 }
+      ];
+    }
+    function persist() { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); }
+    persist();
+
+    var currentTeam = "";
+    var editingId = null;
+    var pendingBatch = []; // 当次会话【确认添加】的记录 id，导出后清空
+
+    /* ---- 团队 / 代理商下拉 ---- */
+    function teamList() {
+      var list = [];
+      archives.forEach(function (a) { if (a[0] && list.indexOf(a[0]) === -1) list.push(a[0]); });
+      return list.length ? list : ["投放"];
+    }
+    function agentsOf(team) { return archives.filter(function (a) { return a[0] === team; }); }
+
+    function renderTeamSelect() {
+      fTeam.innerHTML = "";
+      teamList().forEach(function (t) {
+        var o = document.createElement("option");
+        o.value = t; o.textContent = t;
+        fTeam.appendChild(o);
+      });
+      currentTeam = fTeam.value;
+    }
+    function renderAgentSelect() {
+      fAgent.innerHTML = '<option value="">请选择代理商</option>';
+      agentsOf(currentTeam).forEach(function (a, i) {
+        var o = document.createElement("option");
+        o.value = i; o.textContent = a[1];
+        fAgent.appendChild(o);
+      });
+      clearAuto();
+    }
+    function clearAuto() { fCompany.value = ""; fAccount.value = ""; fPromo.value = ""; }
+
+    fTeam.addEventListener("change", function () {
+      currentTeam = fTeam.value;
+      editingId = null;
+      renderAgentSelect();
+      renderAll();
+    });
+    fAgent.addEventListener("change", function () {
+      var i = fAgent.value;
+      if (i === "") { clearAuto(); return; }
+      var a = agentsOf(currentTeam)[i];
+      fCompany.value = a[1] || "";
+      fAccount.value = a[3] || a[2] || ""; // 有钱包显示钱包，无钱包回退备款账户
+      updatePromoPreview();
+    });
+
+    /* ---- 到账推广费 = 充值金额 ×（1 + 档案返点） ---- */
+    var fPromo = document.getElementById("fPromo");
+    function calcPromo(agent, amount) {
+      var rebate = agent[5];
+      var k = (typeof rebate === "number" && !isNaN(rebate)) ? rebate : 0; // "无"按 0 处理
+      return Math.round(amount * (1 + k) * 100) / 100;
+    }
+    function updatePromoPreview() {
+      var i = fAgent.value;
+      var amount = Number(fAmount.value);
+      if (i === "" || i === null || !fAmount.value || !(amount > 0) || isNaN(amount)) { fPromo.value = ""; return; }
+      fPromo.value = fmtMoney(calcPromo(agentsOf(currentTeam)[i], amount));
+    }
+    fAmount.addEventListener("input", updatePromoPreview);
+
+    /* ---- 确认添加 ---- */
+    document.getElementById("btnAddRecord").addEventListener("click", function () {
+      var agentIdx = fAgent.value;
+      if (agentIdx === "" || agentIdx === null) {
+        fAgent.focus();
+        showToastErr("请选择代理商");
+        return;
+      }
+      var amount = Number(fAmount.value);
+      if (!fAmount.value || !(amount > 0) || isNaN(amount)) {
+        fAmount.classList.add("invalid");
+        fAmount.focus();
+        showToastErr("充值金额必须为正数");
+        return;
+      }
+      fAmount.classList.remove("invalid");
+      var a = agentsOf(currentTeam)[agentIdx];
+      var newId = "r" + Date.now();
+      records.push({
+        id: newId,
+        date: fmtDate(),
+        team: a[0],
+        company: a[1],
+        wallet: a[3] || a[2] || "",
+        amount: amount,
+        rebate: typeof a[5] === "number" ? a[5] : null,
+        promo: calcPromo(a, amount),
+        progress: SUMMARY_THRESHOLD
+      });
+      pendingBatch.push(newId);
+      persist();
+      renderAll();
+      fAmount.value = "";
+      fAmount.focus();
+      updatePromoPreview();
+      showToast("已添加 1 条充值记录，可继续录入");
+    });
+    fAmount.addEventListener("input", function () { fAmount.classList.remove("invalid"); });
+
+    /* ---- 充值记录表 ---- */
+    function filteredRecords() { return records.filter(function (r) { return r.team === currentTeam; }); }
+
+    function renderTable() {
+      var tbody = document.getElementById("recordBody");
+      tbody.innerHTML = "";
+      var list = filteredRecords();
+      list.forEach(function (rec) {
+        var tr = document.createElement("tr");
+        tr.dataset.id = rec.id;
+        var editing = rec.id === editingId;
+
+        var tdDate = cell(tr);
+        if (editing) {
+          var iDate = document.createElement("input");
+          iDate.type = "date"; iDate.className = "cell-input"; iDate.value = rec.date; iDate.dataset.k = "date";
+          tdDate.appendChild(iDate);
+        } else tdDate.textContent = rec.date;
+
+        var tdTeam = cell(tr, "col-dept");
+        tdTeam.textContent = rec.team;
+
+        var tdCompany = cell(tr);
+        if (editing) {
+          var iC = document.createElement("input");
+          iC.className = "cell-input"; iC.value = rec.company; iC.dataset.k = "company";
+          tdCompany.appendChild(iC);
+        } else tdCompany.textContent = rec.company;
+
+        var tdAccount = cell(tr);
+        if (editing) {
+          var iA = document.createElement("input");
+          iA.className = "cell-input"; iA.value = rec.wallet; iA.dataset.k = "wallet";
+          tdAccount.appendChild(iA);
+        } else tdAccount.textContent = rec.wallet || "—";
+
+        var tdAmount = cell(tr, "cell-money");
+        if (editing) {
+          var iM = document.createElement("input");
+          iM.type = "number"; iM.min = "0.01"; iM.step = "0.01";
+          iM.className = "cell-input"; iM.style.textAlign = "right";
+          iM.value = rec.amount; iM.dataset.k = "amount";
+          tdAmount.appendChild(iM);
+        } else tdAmount.textContent = fmtMoney(rec.amount);
+
+        var tdPromo = cell(tr, "cell-money");
+        if (editing) {
+          var iP = document.createElement("input");
+          iP.type = "number"; iP.min = "0"; iP.step = "0.01";
+          iP.className = "cell-input"; iP.style.textAlign = "right";
+          iP.placeholder = "自动=金额×(1+返点)，可修正";
+          iP.value = rec.promo === "" || rec.promo === null ? "" : rec.promo;
+          iP.dataset.k = "promo";
+          tdPromo.appendChild(iP);
+        } else tdPromo.textContent = rec.promo === "" || rec.promo === null ? "—" : fmtMoney(rec.promo);
+
+        var tdProg = cell(tr);
+        var sel = document.createElement("select");
+        sel.className = "progress-select";
+        PROGRESS_STEPS.forEach(function (p, i) {
+          var o = document.createElement("option");
+          o.value = i; o.textContent = p;
+          if (i === rec.progress) o.selected = true;
+          sel.appendChild(o);
+        });
+        tdProg.appendChild(sel);
+
+        var tdOp = cell(tr, "row-actions");
+        if (editing) {
+          tdOp.innerHTML = '<button class="link-btn" data-act="confirmEdit">确定</button>' +
+                           '<button class="link-btn danger" data-act="cancelEdit">取消</button>';
+        } else {
+          tdOp.innerHTML = '<button class="link-btn" data-act="editRec">编辑</button>' +
+                           '<button class="link-btn danger" data-act="delRec">删除</button>';
+        }
+        tbody.appendChild(tr);
+      });
+      document.getElementById("recMeta").textContent = "团队：" + currentTeam + " · 共 " + list.length + " 条记录";
+    }
+
+    function cell(tr, cls) {
+      var td = document.createElement("td");
+      if (cls) td.className = cls;
+      tr.appendChild(td);
+      return td;
+    }
+
+    document.getElementById("recordBody").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      var id = btn.closest("tr").dataset.id;
+      var act = btn.dataset.act;
+      if (act === "editRec") {
+        editingId = id;
+        renderTable();
+      } else if (act === "cancelEdit") {
+        editingId = null;
+        renderTable();
+      } else if (act === "confirmEdit") {
+        var rec = records.find(function (r) { return r.id === id; });
+        var tr = btn.closest("tr");
+        var ok = true;
+        tr.querySelectorAll(".cell-input").forEach(function (input) {
+          var k = input.dataset.k;
+          var v = input.value.trim();
+          if (k === "amount") {
+            var n = Number(v);
+            if (!v || !(n > 0) || isNaN(n)) { input.classList.add("invalid"); ok = false; return; }
+            rec.amount = n;
+          } else if (k === "promo") {
+            rec.promo = v === "" ? "" : Number(v);
+          } else if (k === "date") {
+            if (!v) { input.classList.add("invalid"); ok = false; return; }
+            rec.date = v;
+          } else {
+            rec[k] = v;
+          }
+        });
+        if (!ok) { showToastErr("日期必填、充值金额必须为正数"); return; }
+        editingId = null;
+        persist();
+        renderAll();
+        showToast("记录已更新");
+      } else if (act === "delRec") {
+        if (!confirm("确认删除这条充值记录？")) return;
+        records = records.filter(function (r) { return r.id !== id; });
+        pendingBatch = pendingBatch.filter(function (pid) { return pid !== id; });
+        persist();
+        renderAll();
+      }
+    });
+
+    /* 进度可随时修改（行内下拉） */
+    document.getElementById("recordBody").addEventListener("change", function (e) {
+      if (!e.target.classList.contains("progress-select")) return;
+      var id = e.target.closest("tr").dataset.id;
+      var rec = records.find(function (r) { return r.id === id; });
+      rec.progress = parseInt(e.target.value, 10);
+      persist();
+      renderSummary();
+      showToast("进度已更新为「" + PROGRESS_STEPS[rec.progress] + "」");
+    });
+
+    /* ---- 汇总卡片 ---- */
+    function renderSummary() {
+      var grid = document.getElementById("sumGrid");
+      var empty = document.getElementById("sumEmpty");
+      var map = {};
+      filteredRecords().forEach(function (r) {
+        if (r.progress < SUMMARY_THRESHOLD) return;
+        var k = r.team + "||" + r.company;
+        if (!map[k]) map[k] = { team: r.team, agent: r.company, sum: 0, cnt: 0 };
+        map[k].sum += Number(r.amount);
+        map[k].cnt++;
+      });
+      var list = Object.keys(map).map(function (k) { return map[k]; })
+        .sort(function (a, b) { return b.sum - a.sum; });
+      grid.innerHTML = "";
+      empty.style.display = list.length ? "none" : "block";
+      list.forEach(function (g) {
+        var c = document.createElement("div");
+        c.className = "sum-card";
+        c.innerHTML =
+          '<span class="sum-team">' + esc(g.team) + "</span>" +
+          '<div class="sum-agent">' + esc(g.agent) + "</div>" +
+          '<div class="sum-amount">' + fmtMoney(g.sum) + "</div>" +
+          '<div class="sum-cnt">累计 ' + g.cnt + " 笔（进度 ≥ 已提OA）</div>";
+        grid.appendChild(c);
+      });
+    }
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderAll() { renderTable(); renderSummary(); updateExportBtn(); }
+
+    /* ================= 下载账户充值明细（模拟后端导出接口） ================= */
+    var DETAIL_FILENAME = "附件：账户充值明细.xlsx";
+    var DETAIL_HEADERS = ["一级合作", "充值公司", "账户名称", "充值金额", "到账推广费"];
+    var COL_WIDTHS = [17.8333333333333, 33.8333333333333, 26.75, 17.8333333333333, 17.8333333333333];
+
+    var btnExport = document.getElementById("btnExportDetail");
+    function updateExportBtn() {
+      btnExport.style.display = pendingBatch.length ? "inline-flex" : "none";
+    }
+
+    function rebateOf(rec) {
+      var a = archives.find(function (x) { return x[0] === rec.team && x[1] === rec.company; });
+      var r = a ? a[5] : rec.rebate;
+      return (typeof r === "number" && !isNaN(r)) ? r : 0;
+    }
+
+    btnExport.addEventListener("click", function () {
+      try {
+        var list = records.filter(function (r) {
+          return pendingBatch.indexOf(r.id) !== -1 && r.team === currentTeam && r.amount > 0;
+        });
+        if (!list.length) throw new Error("no records");
+        var blob = new Blob([buildDetailXlsx(list)], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = DETAIL_FILENAME;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        var exportedIds = list.map(function (r) { return r.id; });
+        pendingBatch = pendingBatch.filter(function (id) { return exportedIds.indexOf(id) === -1; });
+        updateExportBtn();
+        showToast("已生成并下载 " + DETAIL_FILENAME + "（当次添加 " + list.length + " 条）");
+      } catch (err) {
+        showToastErr("明细生成失败，请重试");
+      }
+    });
+
+    function xmlEsc2(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function buildDetailSheet(list) {
+      var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<dimension ref="A1:E' + (list.length + 1) + '"/><cols>';
+      COL_WIDTHS.forEach(function (w, i) {
+        xml += '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+      });
+      xml += "</cols><sheetData><row r=\"1\">";
+      DETAIL_HEADERS.forEach(function (h, i) {
+        xml += '<c r="' + "ABCDE"[i] + '1" s="1" t="inlineStr"><is><t>' + xmlEsc2(h) + "</t></is></c>";
+      });
+      xml += "</row>";
+      list.forEach(function (rec, idx) {
+        var n = idx + 2;
+        var mult = Number((1 + rebateOf(rec)).toFixed(4));
+        xml += '<row r="' + n + '" ht="14.25" customHeight="1">';
+        xml += '<c r="A' + n + '" s="3" t="inlineStr"><is><t>字节</t></is></c>';
+        xml += '<c r="B' + n + '" s="2" t="inlineStr"><is><t>' + xmlEsc2(rec.company) + "</t></is></c>";
+        xml += '<c r="C' + n + '" s="2" t="inlineStr"><is><t>' + xmlEsc2(rec.wallet) + "</t></is></c>";
+        xml += '<c r="D' + n + '" s="3"><v>' + Number(rec.amount) + "</v></c>";
+        xml += '<c r="E' + n + '" s="3"><f>D' + n + "*" + mult + "</f></c>";
+        xml += "</row>";
+      });
+      return xml + "</sheetData></worksheet>";
+    }
+    function buildDetailXlsx(list) {
+      var parts = {
+        "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+          '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+          '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          "</Types>",
+        "_rels/.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+          "</Relationships>",
+        "xl/workbook.xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        "xl/_rels/workbook.xml.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+          '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+          "</Relationships>",
+        "xl/styles.xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<fonts count="1"><font><sz val="11"/><color rgb="FF000000"/><name val="宋体"/><charset val="134"/></font></fonts>' +
+          '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFD8D8D8"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+          '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+          '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right>' +
+          '<top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>' +
+          '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+          '<cellXfs count="4">' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+          '<xf numFmtId="0" fontId="0" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+          "</cellXfs>" +
+          '<cellStyles count="1"><cellStyle name="常规" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+        "xl/worksheets/sheet1.xml": buildDetailSheet(list)
+      };
+      return buildZip(Object.keys(parts).map(function (k) { return { name: k, data: parts[k] }; }));
+    }
+
+    /* ---- 最小 ZIP 打包器（STORED，不压缩），生成合法 .xlsx ---- */
+    function crc32(buf) {
+      var table = crc32._t || (crc32._t = (function () {
+        var t = [], c;
+        for (var n = 0; n < 256; n++) {
+          c = n;
+          for (var k = 0; k < 8; k++) c = c & 1 ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        return t;
+      })());
+      var c = 0xFFFFFFFF;
+      for (var i = 0; i < buf.length; i++) c = table[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function buildZip(files) {
+      var enc = new TextEncoder();
+      function u16(v) { return [v & 255, (v >> 8) & 255]; }
+      function u32(v) { return [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255]; }
+      var local = [], central = [], offset = 0, now = new Date();
+      var time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+      var date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+      files.forEach(function (f) {
+        var nameB = enc.encode(f.name);
+        var dataB = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+        var crc = crc32(dataB);
+        var head = new Uint8Array([].concat(
+          u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(time), u16(date),
+          u32(crc), u32(dataB.length), u32(dataB.length), u16(nameB.length), u16(0)
+        ));
+        local.push(head, nameB, dataB);
+        central.push(new Uint8Array([].concat(
+          u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(time), u16(date),
+          u32(crc), u32(dataB.length), u32(dataB.length), u16(nameB.length),
+          u16(0), u16(0), u16(0), u16(0), u32(0), u32(offset)
+        )), nameB);
+        offset += head.length + nameB.length + dataB.length;
+      });
+      var centralSize = central.reduce(function (s, c) { return s + c.length; }, 0);
+      var eocd = new Uint8Array([].concat(
+        u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+        u32(centralSize), u32(offset), u16(0)
+      ));
+      var all = local.concat(central, [eocd]);
+      var total = all.reduce(function (s, c) { return s + c.length; }, 0);
+      var out = new Uint8Array(total), pos = 0;
+      all.forEach(function (c) { out.set(c, pos); pos += c.length; });
+      return out;
+    }
+
+    /* ---- 顶部快捷按钮 ---- */
+    document.querySelectorAll(".quick-nav [data-nav]").forEach(function (b) {
+      b.addEventListener("click", function () { switchPage(b.dataset.nav); });
+    });
+
+    renderTeamSelect();
+    renderAgentSelect();
+    renderAll();
+  })();
+</script>
+</body>
+</html>
